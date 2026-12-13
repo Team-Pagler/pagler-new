@@ -1,0 +1,7 @@
+Jon Stearns [u/XENOTECH-X] - GX Launcher! we forked off it for this project
+  lax1dude [u/LAX1DUDE] 1.8,1.5
+  o_xer [u/o_xer] 26 Ports
+  ChromiumClient Team: Dawn,oneclient,and ChromiumClient
+  And All others
+
+  if i miss somthing make a pull req 
