@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagler Launcher</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&family=Inter:wght@400;500;600;700&display=swap');
+
+/* ============================================================
+   PAGLER LAUNCHER — BLOCKY VOXEL EDITION
+   Inspired by modern Minecraft client launchers with full
+   theme support, interactive voxel scenery, and instances grid.
+   ============================================================ */
+
+:root {
+  --ui-scale: 1;
+  /* Default Theme: Brainrot Yellow / Gold-Amber or Creeper Green */
+  --accent:      #39c94a;
+  --accent-hi:   #63f274;
+  --accent-dim:  #1b6e26;
+  --accent-glow: rgba(57, 201, 74, 0.25);
+
+  --bg-dark:     #0d0e12;
+  --panel-bg:    rgba(16, 18, 24, 0.88);
+  --panel-solid: #14161d;
+  --card-bg:     rgba(22, 25, 34, 0.92);
+  --card-hover:  rgba(32, 37, 50, 0.96);
+  --border-out:  #07080a;
+  --border-in:   rgba(255, 255, 255, 0.12);
+  --border-mid:  #2c3040;
+
+  --text-bright: #ffffff;
+  --text:        #d2d6e0;
+  --text-dim:    #8890a4;
+
+  --pixel:       'Silkscreen', monospace;
+  --mono:        'VT323', monospace;
+  --sans:        'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ===== 5 CUSTOM THEMES ===== */
+[data-theme="dg-blue"] {
+  --accent:      #2979ff;
+  --accent-hi:   #69a4ff;
+  --accent-dim:  #0f3b8c;
+  --accent-glow: rgba(41, 121, 255, 0.28);
+}
+[data-theme="premen-red"] {
+  --accent:      #e53935;
+  --accent-hi:   #ff6b6b;
+  --accent-dim:  #7f1515;
+  --accent-glow: rgba(229, 57, 53, 0.28);
+}
+[data-theme="brainrot-yellow"] {
+  --accent:      #f5b82e;
+  --accent-hi:   #ffd966;
+  --accent-dim:  #8a6108;
+  --accent-glow: rgba(245, 184, 46, 0.28);
+}
+[data-theme="creeper-green"] {
+  --accent:      #39c94a;
+  --accent-hi:   #63f274;
+  --accent-dim:  #1b6e26;
+  --accent-glow: rgba(57, 201, 74, 0.25);
+}
+[data-theme="diamond-blue"] {
+  --accent:      #26e0c8;
+  --accent-hi:   #7bf7e7;
+  --accent-dim:  #0f6e64;
+  --accent-glow: rgba(38, 224, 200, 0.28);
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  color: var(--text);
+  font-family: var(--sans);
+  user-select: none;
+}
+
+/* ===== VOXEL SCENERY CANVAS BACKGROUND ===== */
+#voxel-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* Subtle vignette so UI always pops cleanly */
+.bg-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 10, 14, 0.55) 0%, rgba(8, 10, 14, 0.08) 28%, rgba(8, 10, 14, 0.15) 62%, rgba(8, 10, 14, 0.85) 100%);
+}
+
+/* ===== APP SHELL ===== */
+.app-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  zoom: var(--ui-scale);
+}
+
+/* ===== TOP NAVIGATION BAR ===== */
+.top-nav {
+  height: 54px;
+  background: rgba(14, 16, 22, 0.94);
+  border-bottom: 3px solid #06070a;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 6px;
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.top-nav::-webkit-scrollbar { display: none; }
+
+/* Brand Block (PAGLER) */
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  background: linear-gradient(180deg, #1f2330 0%, #12151e 100%);
+  border: 2px solid var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 12px var(--accent-glow);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.brand-name {
+  font-family: var(--pixel);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-hi);
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 0 #000;
+}
+.brand-sub {
+  font-family: var(--pixel);
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 0.14em;
+  margin-top: 2px;
+}
+
+/* Nav Buttons */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+.nav-btn {
+  height: 36px;
+  padding: 0 13px;
+  background: linear-gradient(180deg, #212533 0%, #161923 100%);
+  border: 2px solid #2f3447;
+  border-right-color: #0b0d12;
+  border-bottom-color: #0b0d12;
+  color: var(--text);
+  font-family: var(--pixel);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.nav-btn:hover {
+  background: linear-gradient(180deg, #2c3245 0%, #1d212e 100%);
+  border-color: #4a526e;
+  color: #fff;
+}
+.nav-btn.active {
+  background: linear-gradient(180deg, var(--accent-dim) 0%, #131720 100%);
+  border-color: var(--accent);
+  color: var(--accent-hi);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 10px var(--accent-glow);
+}
+.nav-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.player-chip {
+  height: 36px;
+  padding: 0 12px;
+  background: rgba(12, 14, 20, 0.9);
+  border: 2px solid #2b3042;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--pixel);
+  font-size: 10px;
+  color: var(--text-bright);
+  cursor: pointer;
+}
+.player-chip:hover { border-color: var(--accent); }
+.online-square {
+  width: 8px;
+  height: 8px;
+  background: var(--accent-hi);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+/* ===== MAIN VIEWPORT ===== */
+.view-container {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.view-page {
+  flex: 1;
+  min-height: 0;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.view-page.active {
+  display: flex;
+}
+
+/* ===== HOME VIEW (DAWN-INSPIRED LAYOUT) ===== */
+.home-hero {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  gap: 18px;
+  position: relative;
+}
+
+.hero-emblem {
+  text-align: center;
+  pointer-events: none;
+}
+.hero-title {
+  font-family: var(--pixel);
+  font-size: clamp(28px, 5vw, 52px);
+  color: #ffffff;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 4px 0 #0a0c10,
+    0 0 28px var(--accent-glow);
+}
+.hero-title span {
+  color: var(--accent-hi);
+}
+.hero-subtitle {
+  font-family: var(--mono);
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  margin-top: 2px;
+}
+
+/* Iconic Centered PLAY NOW Action Row */
+.play-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.play-now-btn {
+  min-width: 240px;
+  padding: 12px 28px;
+  background: linear-gradient(180deg, rgba(28, 32, 42, 0.94) 0%, rgba(14, 16, 22, 0.96) 100%);
+  border: 3px solid var(--accent);
+  box-shadow:
+    0 0 0 2px #07080a,
+    0 10px 28px rgba(0, 0, 0, 0.65),
+    0 0 22px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: var(--accent-hi);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
+}
+.play-now-btn:hover {
+  background: linear-gradient(180deg, var(--accent-dim) 0%, rgba(16, 20, 28, 0.96) 100%);
+  box-shadow:
+    0 0 0 2px #07080a,
+    0 12px 32px rgba(0, 0, 0, 0.75),
+    0 0 32px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+}
+.play-now-btn:active {
+  transform: translateY(1px);
+}
+.play-tri {
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 15px solid var(--accent-hi);
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.play-now-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.play-now-main {
+  font-family: var(--pixel);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-hi);
+  text-shadow: 0 2px 0 #000;
+}
+.play-now-sub {
+  font-family: var(--pixel);
+  font-size: 9px;
+  color: var(--text);
+  letter-spacing: 0.12em;
+  margin-top: 2px;
+}
+
+.quick-list-btn {
+  width: 54px;
+  background: linear-gradient(180deg, rgba(28, 32, 42, 0.94) 0%, rgba(14, 16, 22, 0.96) 100%);
+  border: 3px solid #353b50;
+  box-shadow: 0 0 0 2px #07080a, 0 10px 24px rgba(0, 0, 0, 0.6);
+  color: var(--accent-hi);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s, transform 0.1s;
+}
+.quick-list-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.home-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: rgba(12, 14, 20, 0.82);
+  border: 2px solid #2b3042;
+  font-family: var(--mono);
+  font-size: 17px;
+  color: var(--text);
+  letter-spacing: 0.05em;
+}
+.home-status-pill b {
+  color: var(--accent-hi);
+  font-weight: 400;
+}
+
+/* ===== FEATURED SERVERS PANEL (BOTTOM OF HOME) ===== */
+.featured-servers-wrap {
+  flex-shrink: 0;
+  padding: 0 18px 14px;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.featured-box {
+  background: rgba(14, 16, 22, 0.9);
+  border: 3px solid #2b3042;
+  box-shadow: 0 0 0 2px #06070a, 0 12px 32px rgba(0, 0, 0, 0.7);
+  padding: 12px 14px 14px;
+  backdrop-filter: blur(6px);
+}
+
+.featured-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.featured-title {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--text-bright);
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.featured-title::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  display: inline-block;
+}
+.featured-hint {
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-left: 10px;
+}
+
+.view-more-btn {
+  padding: 5px 14px;
+  background: linear-gradient(180deg, var(--accent-dim) 0%, #101518 100%);
+  border: 2px solid var(--accent);
+  color: var(--accent-hi);
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.08s;
+}
+.view-more-btn:hover {
+  background: var(--accent);
+  color: #080a0e;
+  transform: translateY(-1px);
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.feat-server-card {
+  background: linear-gradient(180deg, #1b1f2b 0%, #12151e 100%);
+  border: 2px solid #2b3042;
+  border-right-color: #090b10;
+  border-bottom-color: #090b10;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.08s;
+  position: relative;
+  overflow: hidden;
+}
+.feat-server-card:hover {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #252b3d 0%, #171b27 100%);
+  transform: translateY(-1px);
+}
+.feat-server-card:active {
+  transform: translateY(1px);
+}
+
+.server-placeholder-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-right-color: rgba(0, 0, 0, 0.6);
+  border-bottom-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pixel);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  position: relative;
+}
+.feat-server-info {
+  flex: 1;
+  min-width: 0;
+}
+.feat-server-name {
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feat-server-addr {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--accent-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.feat-server-modes {
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feat-server-ping {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.copy-tag {
+  font-family: var(--pixel);
+  font-size: 8px;
+  padding: 2px 5px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid #353b50;
+  color: var(--text-dim);
+}
+.feat-server-card:hover .copy-tag {
+  border-color: var(--accent);
+  color: var(--accent-hi);
+}
+.ping-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text);
+}
+.ping-dot {
+  width: 6px;
+  height: 6px;
+  background: #39c94a;
+}
+
+/* ===== SUB-PAGES (SERVERS, SKINS, EAGLERFORGE, SETTINGS, TERMS) ===== */
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgba(10, 12, 17, 0.82);
+  backdrop-filter: blur(8px);
+}
+.page-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.block-panel {
+  background: var(--panel-solid);
+  border: 3px solid #2b3042;
+  box-shadow: 0 0 0 2px #06070a, 0 8px 24px rgba(0, 0, 0, 0.5);
+  padding: 18px 20px;
+}
+.block-panel-title {
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: var(--accent-hi);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+}
+.block-panel-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: #282d3f;
+}
+
+/* Form Controls */
+.block-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: #101218;
+  border: 2px solid #252938;
+  margin-bottom: 8px;
+}
+.block-row:last-child { margin-bottom: 0; }
+.block-label {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: #fff;
+}
+.block-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+.block-input {
+  background: #0a0b0f;
+  border: 2px solid #353b50;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 20px;
+  padding: 6px 12px;
+  width: 220px;
+  outline: none;
+}
+.block-input:focus { border-color: var(--accent); }
+
+.block-btn {
+  padding: 8px 16px;
+  background: var(--accent);
+  border: 2px solid var(--accent-hi);
+  border-right-color: var(--accent-dim);
+  border-bottom-color: var(--accent-dim);
+  color: #080a0e;
+  font-family: var(--pixel);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.block-btn:hover { background: var(--accent-hi); }
+.block-btn.secondary {
+  background: #232736;
+  border-color: #3d445c;
+  border-right-color: #0b0d12;
+  border-bottom-color: #0b0d12;
+  color: var(--text);
+}
+.block-btn.secondary:hover {
+  border-color: var(--accent);
+  color: #fff;
+}
+.block-btn.secondary.selected {
+  background: var(--accent-dim);
+  border-color: var(--accent-hi);
+  color: #fff;
+}
+.block-btn.danger {
+  background: #c62828;
+  border-color: #ff6b6b;
+  border-right-color: #6b0f0f;
+  border-bottom-color: #6b0f0f;
+  color: #fff;
+}
+
+/* Themes & Launch Modes Grids */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+.theme-card {
+  padding: 12px;
+  background: #101218;
+  border: 2px solid #2b3042;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--text);
+  transition: border-color 0.12s, background 0.12s;
+}
+.theme-card:hover { border-color: #555e7d; color: #fff; }
+.theme-card.selected {
+  border-color: var(--accent-hi);
+  background: var(--accent-glow);
+  color: #fff;
+}
+.theme-swatch {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  flex-shrink: 0;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.mode-card {
+  padding: 14px;
+  background: #101218;
+  border: 2px solid #2b3042;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.mode-card:hover { border-color: #555e7d; }
+.mode-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+.mode-card-title {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: #fff;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-card.selected .mode-card-title { color: var(--accent-hi); }
+.recommended-badge {
+  font-family: var(--pixel);
+  font-size: 8px;
+  padding: 2px 6px;
+  background: var(--accent);
+  color: #080a0e;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.mode-card-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+/* Full Servers Directory Grid */
+.servers-full-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+/* Skins Grid */
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.skin-card {
+  background: #101218;
+  border: 2px solid #2b3042;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.skin-card img {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: #0a0b0f;
+  border: 2px solid #222635;
+  padding: 6px;
+}
+.skin-name {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: #fff;
+}
+
+/* EaglerForge Iframe Container */
+.forge-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  background: rgba(10, 12, 17, 0.85);
+  display: flex;
+  flex-direction: column;
+}
+.forge-frame-box {
+  flex: 1;
+  border: 3px solid #2b3042;
+  box-shadow: 0 0 0 2px #06070a;
+  background: #fff;
+  overflow: hidden;
+}
+.forge-frame-box iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Terms Document */
+.doc-text {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.doc-text h2 {
+  font-family: var(--pixel);
+  font-size: 15px;
+  color: var(--accent-hi);
+  margin: 22px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #282d3f;
+}
+.doc-text h2:first-child { margin-top: 0; }
+.doc-text p { margin-bottom: 10px; }
+.doc-text ul { margin: 0 0 12px 22px; }
+.doc-text li { margin-bottom: 6px; }
+.doc-text strong { color: #fff; }
+
+/* ===== INSTANCES POPUP MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: rgba(4, 6, 10, 0.78);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+
+.instances-modal {
+  width: 100%;
+  max-width: 1040px;
+  height: min(84vh, 680px);
+  background: #12151e;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 3px #06070a, 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 35px var(--accent-glow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalPop 0.16s ease-out;
+}
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  padding: 12px 16px;
+  background: #0c0e14;
+  border-bottom: 2px solid #262b3d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.modal-title {
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: var(--accent-hi);
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modal-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.modal-search {
+  background: #161924;
+  border: 2px solid #2f354a;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 18px;
+  padding: 4px 10px;
+  width: 190px;
+  outline: none;
+}
+.modal-search:focus { border-color: var(--accent); }
+
+.modal-close-btn {
+  width: 32px;
+  height: 32px;
+  background: #232736;
+  border: 2px solid #3c435c;
+  color: #fff;
+  font-family: var(--pixel);
+  font-size: 13px;
+  cursor: pointer;
+}
+.modal-close-btn:hover {
+  background: #c62828;
+  border-color: #ff6b6b;
+}
+
+.instances-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Category Sidebar inside Instances Popup */
+.instances-sidebar {
+  width: 215px;
+  flex-shrink: 0;
+  background: #0e1017;
+  border-right: 2px solid #262b3d;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.inst-cat-label {
+  font-family: var(--pixel);
+  font-size: 9px;
+  color: var(--text-dim);
+  padding: 4px 8px 6px;
+  letter-spacing: 0.12em;
+}
+.inst-cat-btn {
+  width: 100%;
+  padding: 11px 12px;
+  background: #171a25;
+  border: 2px solid #2a2f42;
+  border-right-color: #090b10;
+  border-bottom-color: #090b10;
+  color: var(--text);
+  font-family: var(--pixel);
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color 0.12s, background 0.12s;
+}
+.inst-cat-btn:hover {
+  border-color: #4b5473;
+  color: #fff;
+}
+.inst-cat-btn.active {
+  background: linear-gradient(90deg, var(--accent-dim) 0%, #171b26 100%);
+  border-color: var(--accent);
+  color: var(--accent-hi);
+}
+.inst-count {
+  font-family: var(--mono);
+  font-size: 16px;
+  padding: 0 6px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+}
+
+.inst-sidebar-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 2px solid #232738;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mode-pill-box {
+  padding: 8px 10px;
+  background: #141722;
+  border: 2px solid #2a2f42;
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.mode-pill-box:hover { border-color: var(--accent); }
+.mode-pill-box span { color: var(--accent-hi); }
+
+/* Cards Grid inside Instances Popup */
+.instances-grid-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: #141722;
+}
+.instances-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 12px;
+}
+
+.instance-card {
+  position: relative;
+  height: 148px;
+  border: 3px solid #2d3347;
+  border-right-color: #080a0e;
+  border-bottom-color: #080a0e;
+  background-color: #1a1f2e;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.instance-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-hi);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 16px var(--accent-glow);
+}
+
+.instance-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  transition: transform 0.25s ease;
+}
+.instance-card:hover .instance-card-bg {
+  transform: scale(1.06);
+}
+.instance-card-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.35) 0%, rgba(10, 12, 18, 0.65) 55%, rgba(8, 10, 14, 0.94) 100%);
+}
+.instance-card.cat-bedrock .instance-card-shade {
+  background: linear-gradient(180deg, rgba(16, 24, 38, 0.45) 0%, rgba(12, 18, 28, 0.72) 55%, rgba(8, 10, 16, 0.95) 100%);
+}
+
+.instance-card-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.instance-badge {
+  font-family: var(--pixel);
+  font-size: 8px;
+  padding: 3px 6px;
+  background: rgba(10, 12, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--accent-hi);
+  text-transform: uppercase;
+}
+
+.instance-card-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.instance-name {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: #fff;
+  text-shadow: 0 2px 4px #000;
+  word-break: break-word;
+  line-height: 1.25;
+}
+.instance-launch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--text-dim);
+}
+.instance-play-tag {
+  font-family: var(--pixel);
+  font-size: 9px;
+  padding: 3px 8px;
+  background: var(--accent);
+  color: #080a0e;
+  font-weight: 700;
+}
+
+/* ===== CONSOLE / PLAY LOG DRAWER MODAL ===== */
+.console-modal {
+  width: 100%;
+  max-width: 820px;
+  height: min(72vh, 540px);
+  background: #0c0e14;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 3px #06070a, 0 20px 50px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== FIRST-LAUNCH MODE PICKER MODAL ===== */
+.welcome-modal {
+  width: 100%;
+  max-width: 680px;
+  background: #12151e;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 3px #06070a, 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 35px var(--accent-glow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalPop 0.18s ease-out;
+}
+.welcome-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.welcome-intro {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.welcome-mode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.welcome-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #252938;
+  flex-wrap: wrap;
+}
+.welcome-note {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.log-ascii {
+  color: var(--accent);
+  white-space: pre;
+  font-size: 13px;
+  line-height: 1.05;
+  margin-bottom: 10px;
+}
+.log-entry { font-size: 18px; word-break: break-word; }
+.log-entry.info { color: var(--text); }
+.log-entry.success { color: var(--accent-hi); }
+.log-entry.error { color: #ff6b6b; }
+.log-time { color: var(--text-dim); margin-right: 6px; }
+
+/* ===== LOADING & TOAST ===== */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(6, 8, 12, 0.88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+}
+.loading-overlay.active { display: flex; }
+.loading-text {
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: var(--accent-hi);
+  letter-spacing: 0.1em;
+}
+.loading-bar-wrap {
+  width: 280px;
+  height: 12px;
+  background: #1b1f2b;
+  border: 2px solid #353b50;
+}
+.loading-bar {
+  height: 100%;
+  width: 40%;
+  background: var(--accent);
+  animation: loadPulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes loadPulse {
+  from { width: 20%; }
+  to   { width: 92%; }
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: #11141d;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 2px #06070a, 0 8px 24px rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-family: var(--pixel);
+  font-size: 11px;
+  padding: 10px 20px;
+  z-index: 9999;
+  transition: transform 0.22s ease;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { border-color: #ff5252; color: #ff8a80; }
+
+/* Custom Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0c0e14; }
+::-webkit-scrollbar-thumb { background: #2f354a; border: 1px solid #0c0e14; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* Responsive Adjustments */
+@media (max-width: 900px) {
+  .featured-grid { grid-template-columns: repeat(2, 1fr); }
+  .instances-body { flex-direction: column; }
+  .instances-sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 2px solid #262b3d;
+  }
+  .inst-cat-label, .inst-sidebar-footer { display: none; }
+  .inst-cat-btn { width: auto; flex: 1; }
+}
+@media (max-width: 600px) {
+  .featured-grid { grid-template-columns: 1fr; }
+  .play-now-btn { min-width: 190px; padding: 10px 18px; }
+  .modal-search { width: 120px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Procedural Pixel-Art Voxel Landscape Background -->
+<canvas id="voxel-bg"></canvas>
+<div class="bg-vignette"></div>
+
+<div class="app-shell">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="top-nav">
+    <div class="brand-box" onclick="showView('home')" title="Pagler Launcher Home">
+      <div class="brand-text">
+        <span class="brand-name">PAGLER</span>
+        <span class="brand-sub">LAUNCHER</span>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <button class="nav-btn active" id="nav-home" onclick="showView('home')">HOME</button>
+      <button class="nav-btn" id="nav-instances" onclick="openInstancesModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        INSTANCES
+      </button>
+      <button class="nav-btn" id="nav-servers" onclick="showView('servers')">SERVERS</button>
+      <button class="nav-btn" id="nav-skins" onclick="showView('skins')">SKINS</button>
+      <button class="nav-btn" id="nav-eaglerforge" onclick="showView('eaglerforge')">EAGLERFORGE</button>
+      <button class="nav-btn" id="nav-settings" onclick="showView('settings')">SETTINGS</button>
+      <button class="nav-btn" id="nav-terms" onclick="showView('terms')">TERMS</button>
+    </nav>
+
+    <div class="nav-right">
+      <button class="nav-btn" onclick="openConsoleModal()" title="View Play Log Console">CONSOLE</button>
+      <a href="https://github.com/Arro-p/GX-Launcher/" target="_blank" class="nav-btn" title="Source Code">SOURCE</a>
+      <div class="player-chip" onclick="showView('settings')" title="Change Username in Settings">
+        <div class="online-square"></div>
+        <span id="profile-name">Steve</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="view-container">
+
+    <!-- ===== HOME PAGE ===== -->
+    <section class="view-page active" id="view-home">
+      <div class="home-hero">
+        <div class="hero-emblem">
+          <div class="hero-title"><span>PAGLER</span> LAUNCHER</div>
+          <div class="hero-subtitle">Eaglercraft &bull; Clients &bull; Eaglerbedrock</div>
+        </div>
+
+        <div class="play-action-row">
+          <button class="play-now-btn" onclick="openInstancesModal()">
+            <div class="play-tri"></div>
+            <div class="play-now-text">
+              <span class="play-now-main">PLAY NOW</span>
+              <span class="play-now-sub">PAGLER LAUNCHER</span>
+            </div>
+          </button>
+          <button class="quick-list-btn" onclick="openInstancesModal()" title="Browse Instances">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="home-status-pill" id="home-status-pill">
+          MODE: <b class="mode-badge-text">OPEN IN NEW TAB</b> &nbsp;|&nbsp; <span id="home-count-text">LOADING VERSIONS...</span>
+        </div>
+      </div>
+
+      <!-- FEATURED SERVERS PANEL -->
+      <div class="featured-servers-wrap">
+        <div class="featured-box">
+          <div class="featured-header">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;">
+              <div class="featured-title">FEATURED SERVERS</div>
+              <span class="featured-hint">(Click any server to copy address)</span>
+            </div>
+            <button class="view-more-btn" onclick="showView('servers')">VIEW MORE</button>
+          </div>
+          <div class="featured-grid" id="featured-servers-grid">
+            <!-- Top 6 servers injected via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SERVERS DIRECTORY PAGE ===== -->
+    <section class="view-page" id="view-servers">
+      <div class="page-scroll">
+        <div class="page-inner">
+          <div class="block-panel">
+            <div class="block-panel-title">Public Server Directory (Click Any Server to Copy IP)</div>
+            <div class="servers-full-grid" id="servers-full-grid">
+              <!-- All 25 servers injected via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SKINS PAGE ===== -->
+    <section class="view-page" id="view-skins">
+      <div class="page-scroll">
+        <div class="page-inner">
+          <div class="block-panel">
+            <div class="block-panel-title">Add a New Skin</div>
+            <div class="block-row">
+              <div>
+                <div class="block-label">Minecraft Username</div>
+                <div class="block-desc">Enter any Java username to render their 3D skin and save it locally.</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input class="block-input" id="skin-input" type="text" placeholder="e.g. Notch" onkeydown="if(event.key==='Enter') addSkin()">
+                <button class="block-btn" onclick="addSkin()">ADD SKIN</button>
+              </div>
+            </div>
+            <div class="skin-grid" id="skins-grid">
+              <!-- Skin cards injected via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EAGLERFORGE PAGE ===== -->
+    <section class="view-page" id="view-eaglerforge">
+      <div class="forge-wrap">
+        <div class="forge-frame-box">
+          <iframe src="https://eaglerforge.github.io/EaglerForgeInjector/" title="EaglerForge Injector"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <section class="view-page" id="view-settings">
+      <div class="page-scroll">
+        <div class="page-inner">
+
+          <!-- Profile -->
+          <div class="block-panel">
+            <div class="block-panel-title">Profile</div>
+            <div class="block-row">
+              <div>
+                <div class="block-label">Player Username</div>
+                <div class="block-desc">Displayed in the top navigation bar.</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input class="block-input" id="username-input" type="text" placeholder="Steve" maxlength="24">
+                <button class="block-btn" onclick="saveUsername()">SAVE</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- UI Scale -->
+          <div class="block-panel">
+            <div class="block-panel-title">Display &amp; Scale</div>
+            <div class="block-row">
+              <div>
+                <div class="block-label">UI Scale</div>
+                <div class="block-desc">Adjusts the size of all launcher UI elements.</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="block-btn secondary" data-scale="0.85" onclick="saveUiScale(0.85)">85%</button>
+                <button class="block-btn secondary" data-scale="1" onclick="saveUiScale(1)">100%</button>
+                <button class="block-btn secondary" data-scale="1.15" onclick="saveUiScale(1.15)">115%</button>
+                <button class="block-btn secondary" data-scale="1.25" onclick="saveUiScale(1.25)">125%</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Themes -->
+          <div class="block-panel">
+            <div class="block-panel-title">Launcher Theme</div>
+            <div class="theme-grid">
+              <div class="theme-card" data-theme-name="dg-blue" onclick="applyTheme('dg-blue')">
+                <div class="theme-swatch" style="background:#2979ff;"></div>DG Blue
+              </div>
+              <div class="theme-card" data-theme-name="premen-red" onclick="applyTheme('premen-red')">
+                <div class="theme-swatch" style="background:#e53935;"></div>Premen Red
+              </div>
+              <div class="theme-card" data-theme-name="brainrot-yellow" onclick="applyTheme('brainrot-yellow')">
+                <div class="theme-swatch" style="background:#f5b82e;"></div>Brainrot Yellow
+              </div>
+              <div class="theme-card" data-theme-name="creeper-green" onclick="applyTheme('creeper-green')">
+                <div class="theme-swatch" style="background:#39c94a;"></div>Creeper Green
+              </div>
+              <div class="theme-card" data-theme-name="diamond-blue" onclick="applyTheme('diamond-blue')">
+                <div class="theme-swatch" style="background:#26e0c8;"></div>Diamond Blue
+              </div>
+            </div>
+          </div>
+
+          <!-- Launch Mode -->
+          <div class="block-panel">
+            <div class="block-panel-title">Launch Mode</div>
+            <div class="mode-grid">
+              <div class="mode-card" data-mode="regular" onclick="selectLaunchMode('regular', this)">
+                <div class="mode-card-title">Open in New Tab <span class="recommended-badge">RECOMMENDED</span></div>
+                <div class="mode-card-desc">Opens the game directly in a new browser tab. Best compatibility and default option.</div>
+              </div>
+              <div class="mode-card" data-mode="about-blank" onclick="selectLaunchMode('about-blank', this)">
+                <div class="mode-card-title">About:Blank</div>
+                <div class="mode-card-desc">Fetches the game and writes it into an about:blank tab. Bypasses some URL filters.</div>
+              </div>
+              <div class="mode-card" data-mode="data-uri" onclick="selectLaunchMode('data-uri', this)">
+                <div class="mode-card-title">Data URI</div>
+                <div class="mode-card-desc">Base64 encodes a game-fetch loader and copies it to your clipboard. Bookmarkable.</div>
+              </div>
+              <div class="mode-card" data-mode="blob" onclick="selectLaunchMode('blob', this)">
+                <div class="mode-card-title">Blob URL</div>
+                <div class="mode-card-desc">Fetches the game HTML and opens it as a blob: URL in a new tab.</div>
+              </div>
+              <div class="mode-card" data-mode="popup" onclick="selectLaunchMode('popup', this)">
+                <div class="mode-card-title">Popup Window</div>
+                <div class="mode-card-desc">Opens a 1280&times;720 borderless popup window. Requires popups enabled.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TERMS PAGE ===== -->
+    <section class="view-page" id="view-terms">
+      <div class="page-scroll">
+        <div class="page-inner">
+          <div class="block-panel doc-text">
+            <h2>About Us</h2>
+            <p>We are a completely independent, community-driven project. We are entirely unaffiliated with, and unendorsed by, Mojang AB or Microsoft Corporation.</p>
+            <p>Our primary mission is to provide educational access to web-compatible, community-modified versions of games like Eaglercraft. Our platform acts merely as an index and client-side launcher; we do not host actual game binaries or proprietary assets on our own servers, nor do we condone or facilitate digital piracy.</p>
+
+            <h2>Terms of Service</h2>
+            <p>These terms govern the relationship between you and our launcher service. By utilizing the services we provide, you acknowledge and agree to adhere to these terms.</p>
+            <p>Our software and web services are provided strictly on an <strong>"as is" and "as available" basis</strong>, without any warranties or guarantees of any kind, either express or implied. This includes, but is not limited to, implied warranties of merchantability, uptime reliability, or fitness for a particular purpose. In no event shall the authors, operators, or copyright holders of this launcher be held legally liable for any claims, data loss, damages, or other liabilities arising out of or directly connected to the use of these services.</p>
+            <p>Furthermore, by accessing our platform, you represent and warrant that:</p>
+            <ul>
+              <li>Your use of this site is for educational, archival, or personal entertainment purposes only.</li>
+              <li>You possess the legal capacity to agree to these terms, or you have obtained explicit parental permission to use our services if you are a minor in your local jurisdiction.</li>
+              <li>You are at least 13 years of age.</li>
+              <li>You will not abuse, DDoS, or excessively request data from our services through automated scripts, bots, or non-human means.</li>
+              <li>You will not leverage our infrastructure for unauthorized, malicious, or illegal activities.</li>
+              <li>Your continued use of this service complies with all applicable local and international laws.</li>
+            </ul>
+
+            <h2>Privacy Policy &amp; Data Handling</h2>
+            <p>We prioritize your privacy and aim to collect only the minimal data necessary to keep the launcher functioning properly.</p>
+            <ul>
+              <li><strong>Local Storage:</strong> Your game worlds, server lists, saved skins, and personalized settings are saved entirely within your own browser's local storage (IndexedDB/LocalStorage). We do not have access to your world data. If you clear your browser cache, your worlds will be lost.</li>
+              <li><strong>Analytics &amp; Telemetry:</strong> We utilize privacy-friendly analytics (such as Plausible and Google Analytics) to measure site traffic. Additionally, an anonymous heartbeat monitor tallies active player counts while the game is running.</li>
+              <li><strong>Hardware Profiling for Optimization:</strong> To ensure the web client runs smoothly across various devices, your browser will periodically perform a localized, anonymous check of your system capabilities (e.g., memory, CPU cores, graphics rendering capacity, and screen resolution). This aggregated data helps us balance performance but is never tied to your IP address or personal identity.</li>
+            </ul>
+
+            <h2>Copyright and DMCA Policy</h2>
+            <p>We respect intellectual property rights and strictly adhere to standard DMCA protocols.</p>
+            <ul>
+              <li><strong>No Direct Hosting:</strong> Resources required to boot these web clients are fetched dynamically from the official servers of the respective rights holders, or from third-party community mirrors.</li>
+              <li><strong>Pass-Through Architecture:</strong> This website operates strictly as a static interface. We do not host, store, or distribute decompiled source code, proprietary game files, or copyrighted assets natively on our file system. Any files accessed through this launcher are handled directly by the user's browser via external repositories.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== INSTANCES POPUP MODAL ===== -->
+<div class="modal-overlay" id="instances-modal-overlay" onclick="if(event.target===this) closeInstancesModal()">
+  <div class="instances-modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span>PAGLER INSTANCES</span>
+      </div>
+      <div class="modal-controls">
+        <input class="modal-search" id="instances-search" type="text" placeholder="Search version..." oninput="renderInstanceCards()">
+        <button class="block-btn secondary" onclick="populateGames()" title="Refresh from GitHub">&#8635;</button>
+        <button class="modal-close-btn" onclick="closeInstancesModal()">X</button>
+      </div>
+    </div>
+
+    <div class="instances-body">
+      <!-- Category Sidebar -->
+      <aside class="instances-sidebar">
+        <div class="inst-cat-label">CATEGORIES</div>
+        <button class="inst-cat-btn active" id="cat-btn-game" onclick="setInstanceCategory('game')">
+          <span>Normal Eagler</span>
+          <span class="inst-count" id="count-game">0</span>
+        </button>
+        <button class="inst-cat-btn" id="cat-btn-client" onclick="setInstanceCategory('client')">
+          <span>Clients</span>
+          <span class="inst-count" id="count-client">0</span>
+        </button>
+        <button class="inst-cat-btn" id="cat-btn-bedrock" onclick="setInstanceCategory('bedrock')">
+          <span>Bedrock</span>
+          <span class="inst-count" id="count-bedrock">0</span>
+        </button>
+
+        <div class="inst-sidebar-footer">
+          <div class="mode-pill-box" onclick="closeInstancesModal(); showView('settings');" title="Change Launch Mode in Settings">
+            MODE: <span class="mode-badge-text">OPEN IN NEW TAB</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Cards Grid -->
+      <div class="instances-grid-wrap">
+        <div class="instances-grid" id="instances-grid">
+          <!-- Cards populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PLAY LOG CONSOLE MODAL ===== -->
+<div class="modal-overlay" id="console-modal-overlay" onclick="if(event.target===this) closeConsoleModal()">
+  <div class="console-modal">
+    <div class="modal-header">
+      <div class="modal-title">PAGLERCRAFT // PLAY LOG</div>
+      <button class="modal-close-btn" onclick="closeConsoleModal()">X</button>
+    </div>
+    <div class="play-log-box" id="play-log">
+      <div class="log-ascii">
+   ____      _    ____ _     _____ ____   ____ ____      _    _____ _____ 
+  |  _ \    / \  / ___| |   | ____|  _ \ / ___|  _ \    / \  |  ___|_   _|
+  | |_) |  / _ \| |  _| |   |  _| | |_) | |   | |_) |  / _ \ | |_    | |  
+  |  __/  / ___ \ |_| | |___| |___|  _ &lt;| |___|  _ &lt;  / ___ \|  _|   | |  
+  |_|    /_/   \_\____|_____|_____|_| \_\\____|_| \_\/_/   \_\_|     |_|  
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FIRST-LAUNCH MODE PICKER MODAL ===== -->
+<div class="modal-overlay" id="first-launch-modal-overlay">
+  <div class="welcome-modal">
+    <div class="modal-header">
+      <div class="modal-title">WELCOME TO PAGLER LAUNCHER</div>
+    </div>
+    <div class="welcome-body">
+      <div class="welcome-intro">
+        Choose how you want Pagler Launcher to open games. You can change this anytime in <strong>Settings</strong>.
+      </div>
+      <div class="welcome-mode-list" id="welcome-mode-list">
+        <div class="mode-card selected" data-welcome-mode="regular" onclick="selectWelcomeMode('regular', this)">
+          <div class="mode-card-title">Open in New Tab <span class="recommended-badge">RECOMMENDED</span></div>
+          <div class="mode-card-desc">Opens the game directly in a new tab. Fastest, most reliable, and works for every version.</div>
+        </div>
+        <div class="mode-card" data-welcome-mode="blob" onclick="selectWelcomeMode('blob', this)">
+          <div class="mode-card-title">Blob URL</div>
+          <div class="mode-card-desc">Fetches the game HTML and opens it as a local blob: URL in a new tab.</div>
+        </div>
+        <div class="mode-card" data-welcome-mode="about-blank" onclick="selectWelcomeMode('about-blank', this)">
+          <div class="mode-card-title">About:Blank</div>
+          <div class="mode-card-desc">Injects the game into an about:blank tab to help bypass URL filters.</div>
+        </div>
+        <div class="mode-card" data-welcome-mode="popup" onclick="selectWelcomeMode('popup', this)">
+          <div class="mode-card-title">Popup Window</div>
+          <div class="mode-card-desc">Opens a 1280&times;720 borderless popup window (requires popups enabled).</div>
+        </div>
+        <div class="mode-card" data-welcome-mode="data-uri" onclick="selectWelcomeMode('data-uri', this)">
+          <div class="mode-card-title">Data URI</div>
+          <div class="mode-card-desc">Copies a bookmarkable base64 Data URI loader to your clipboard.</div>
+        </div>
+      </div>
+      <div class="welcome-footer">
+        <span class="welcome-note">Default: Open in New Tab</span>
+        <button class="block-btn" onclick="confirmFirstLaunchMode()">CONTINUE &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay & Toast -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-text" id="loading-text">FETCHING GAME...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   PAGLER LAUNCHER — CORE LOGIC
+   ============================================================ */
+
+const GH_OWNER   = 'arro-p';
+const GH_REPO    = 'GX-Launcher';
+const GH_BRANCH  = 'main';
+const GAMES_PATH = 'game';
+const LIVE_ROOT  = 'https://arro-p.github.io/GX-Launcher/';
+const IMAGE_EXTS = ['png','jpg','jpeg','gif','webp','svg','ico','bmp','avif'];
+
+// Instance card background art per category
+const CARD_BG_EAGLER  = 'https://minecraft.wiki/images/thumb/MCJE_key_art.png/800px-MCJE_key_art.png?a0b6a';
+const CARD_BG_BEDROCK = 'https://minecraft.wiki/images/thumb/MCJE_key_art.png/800px-MCJE_key_art.png?a0b6a';
+const CARD_BG_CLIENT  = 'https://i.imgur.com/GoOK1Y3.png';
+
+const GX_MODE_LABELS = {
+  regular:       'OPEN IN NEW TAB',
+  'about-blank': 'ABOUT:BLANK',
+  'data-uri':    'DATA URI',
+  blob:          'BLOB URL',
+  popup:         'POPUP'
+};
+
+// Built-in external instances added to Clients and Bedrock
+const EXTERNAL_INSTANCES = {
+  client: [
+    { name: 'Oneclient', externalUrl: 'https://featherlauncher.vercel.app/launch.html#oneclient-26-2-wasm' },
+    { name: 'Dawn',      externalUrl: 'https://featherlauncher.vercel.app/launch.html#dawn-26-2-wasm' }
+  ],
+  bedrock: [
+    { name: 'Android Version', externalUrl: 'https://featherlauncher.vercel.app/clients/bedrock/index.html' }
+  ]
+};
+
+// Category matching rules
+const BEDROCK_KEYWORDS = ['pocket', 'pe', 'bedrock', 'mcpe'];
+const CLIENT_IDS = [
+  'gx-client', 'modern client', 'astra client', 'astra client 2-1.8.8', 'eb client', 'eb client 1.8.8',
+  'eb client 1.14.4', 'aero client', 'eclipse client', 'huzzium client', 'eaglet', 'kozmo client', 'myven client',
+  'pixel client', 'precision client', 'resent client', 'tuff client', 'tuff client beta',
+  'the broken script 1.8.8', 'shadow network', 'larp client 1.12.2', 'larp client 1.14.4',
+  'forge 1.6.4', 'eaglerforge', 'efi-1.8.8', 'efi-1.12.2'
+];
+
+// Canonical Minecraft version ordering
+const GX_VERSION_ORDER = [
+  '26.3-wasm','26.2-wasm','26.1.2-wasm','1.21.11-wasm','1.20.6-wasm','1.17.1-wasm','1.16.5-wasm','1.16.5',
+  '1.14.4-wasm','1.14.4','1.13.2-wasm','1.13.2','1.12.2-wasm','1.12.2','1.8.8-wasm','1.8.8',
+  '1.7.10-wasm','1.7.10','1.6.4','1.5.2','1.4.7-wasm','1.4.7','1.3.2-wasm','1.2.5-wasm','1.2.5',
+  '1.2.3-wasm','1.2.3','1.1','1.0-wasm','1.0',
+  'beta-1.9-wasm','beta-1.9','beta-1.8.1-wasm','beta-1.8.1','beta-1.7.3','beta-1.6.4','beta-1.5',
+  'beta-1.4','beta-1.3-wasm','beta-1.3','beta-1.2','beta-1.1','beta-1.0.2','beta-1.0',
+  'alpha-1.2.6-wasm','alpha-1.2.6','alpha-1.1.2_01','alpha-1.0.6_03','alpha-1.0.4','alpha-1.0.1_01',
+  'alpha-1.0.16_02-wasm','infdev-wasm','indev','indev-20100223-wasm','indev-20100219-wasm','4k',
+  'classic-0.3.0-wasm'
+];
+
+// Full 25-Server Directory
+const serverList = [
+  {"rank": 1, "name": "BagelSMP", "ip": "wss://top.bagelsmp.com", "modes": ["Economy", "Survival"], "color": "#d9822b", "players": 412},
+  {"rank": 2, "name": "ArchMC", "ip": "wss://arch.mc", "modes": ["KitPvP", "Bedwars", "Survival", "Duels"], "color": "#2979ff", "players": 890},
+  {"rank": 3, "name": "TuffNET", "ip": "wss://tuffest.org", "modes": ["Semi-Anarchy", "OneBlock", "SMP", "Duels"], "color": "#39c94a", "players": 274},
+  {"rank": 4, "name": "Voidsent MC", "ip": "wss://mc.voidsent.net", "modes": ["Practice PvP", "Factions", "Survival", "MMORPG"], "color": "#7c4dff", "players": 195},
+  {"rank": 5, "name": "Vanilla Network", "ip": "wss://vanillamc.org", "modes": ["Factions PvP", "Survival", "Economy"], "color": "#00acc1", "players": 318},
+  {"rank": 6, "name": "CarrotCraft Network", "ip": "wss://eagler.carrot-craft.org", "modes": ["Survival", "Skyblock", "Pitfall", "Practice"], "color": "#f4511e", "players": 162},
+  {"rank": 7, "name": "Zentic Network", "ip": "wss://zentic.cc", "modes": ["Bedwars", "Duels", "Skywars", "Crystal FFA"], "color": "#e53935", "players": 240},
+  {"rank": 8, "name": "Clever-Teaching", "ip": "wss://clever-teaching.com", "modes": ["Lifesteal", "Crystal PvP", "Prisons", "Survival"], "color": "#43a047", "players": 144},
+  {"rank": 9, "name": "ArchyverseV", "ip": "wss://mc.archyverse.org", "modes": ["Survival", "Lifesteal", "KitPvP", "BoxPvP", "Duels"], "color": "#5e35b1", "players": 128},
+  {"rank": 10, "name": "xenaMC", "ip": "wss://xena.wtf", "modes": ["Survival", "KitPvP", "Minigames"], "color": "#00897b", "players": 96},
+  {"rank": 11, "name": "SME MC", "ip": "wss://play.sme-mc.us", "modes": ["Survival", "Duels", "Bedwars", "OneBlock"], "color": "#fb8c00", "players": 85},
+  {"rank": 12, "name": "Pixel Craft", "ip": "wss://pcsmp.net", "modes": ["Lifesteal", "Practice", "GenPvP", "Bedwars", "Creative"], "color": "#1e88e5", "players": 112},
+  {"rank": 13, "name": "WanderwoodSMP", "ip": "wss://wanderwoodsmp.com", "modes": ["Lifesteal SMP", "KitPvP", "Bedwars", "Anarchy"], "color": "#2e7d32", "players": 77},
+  {"rank": 14, "name": "KrypticMC", "ip": "wss://krypticmc.net", "modes": ["Minigames", "KitPvP", "Lifesteal", "Prison", "Bedwars"], "color": "#8e24aa", "players": 109},
+  {"rank": 15, "name": "FKAS Survival", "ip": "wss://fkas.online", "modes": ["Lifesteal", "Economy", "Minigames", "OneBlock"], "color": "#c0ca33", "players": 64},
+  {"rank": 16, "name": "ZythMC", "ip": "wss://mc.zyth.me", "modes": ["OneBlock", "Bedwars", "Survival"], "color": "#039be5", "players": 91},
+  {"rank": 17, "name": "GG SMP", "ip": "wss://ggsmp.net", "modes": ["Towny", "MMORPG", "Economy", "Survival"], "color": "#fdd835", "players": 73},
+  {"rank": 18, "name": "SkeletonMC", "ip": "wss://eagler.skeletonmc.com", "modes": ["Factions", "Dungeons", "PvP", "Economy"], "color": "#546e7a", "players": 58},
+  {"rank": 19, "name": "Nulls World", "ip": "wss://nullsworld.net", "modes": ["Survival", "Duels", "Pillars of Fortune", "OneBlock"], "color": "#3949ab", "players": 82},
+  {"rank": 20, "name": "HeartSMP", "ip": "wss://play.heartsmp.net", "modes": ["Lifesteal", "Creative", "Factions"], "color": "#d81b60", "players": 69},
+  {"rank": 21, "name": "Roste SMP", "ip": "wss://play.rostesmp.com", "modes": ["Survival", "PvP", "Economy"], "color": "#6d4c41", "players": 54},
+  {"rank": 22, "name": "GalacticPVP", "ip": "wss://galacticpvp.eagler.host", "modes": ["Lifesteal Survival", "PvP", "Economy"], "color": "#5c6bc0", "players": 88},
+  {"rank": 23, "name": "StrengthNetwork", "ip": "wss://strengthnetwork.org", "modes": ["Survival", "PvP", "Economy"], "color": "#e53935", "players": 61},
+  {"rank": 24, "name": "WebMC", "ip": "wss://play.webmc.fun", "modes": ["OneBlock", "Skyblock", "Economy"], "color": "#00acc1", "players": 79},
+  {"rank": 25, "name": "Dumb Survival X", "ip": "wss://mc.dssx.us", "modes": ["Survival", "PvP", "Skyblock"], "color": "#7cb342", "players": 47}
+];
+
+let _catalog = { game: [], client: [], bedrock: [] };
+let _activeCategory = 'game';
+
+// ===== SAFE STORAGE & CLIPBOARD =====
+const _memStore = {};
+function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return _memStore[k] ?? null; } }
+function setStore(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { _memStore[k] = String(v); } }
+
+function copyText(text, successMsg) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (ok) {
+      showToast(successMsg || ('Copied: ' + text));
+      return true;
+    }
+  } catch (e) {}
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast(successMsg || ('Copied: ' + text)))
+      .catch(() => showToast('Could not copy automatically.', true));
+    return true;
+  }
+  showToast('Clipboard blocked by browser.', true);
+  return false;
+}
+
+// ===== TOAST, LOADING, PLAY LOG =====
+let _toastTimer;
+function showToast(msg, isError) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast' + (isError ? ' error' : '') + ' show';
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function showLoading(msg) {
+  document.getElementById('loading-text').textContent = msg || 'LOADING...';
+  document.getElementById('loading-overlay').classList.add('active');
+}
+function hideLoading() {
+  document.getElementById('loading-overlay').classList.remove('active');
+}
+
+function addLog(message, type = 'info') {
+  const box = document.getElementById('play-log');
+  if (!box) return;
+  const time = new Date().toLocaleTimeString([], { hour12: false });
+  const div = document.createElement('div');
+  div.className = 'log-entry ' + type;
+  div.innerHTML = '<span class="log-time">[' + time + ']</span> ' + message;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+// ===== NAVIGATION & MODALS =====
+function showView(viewId) {
+  document.querySelectorAll('.view-page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('view-' + viewId);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navBtn = document.getElementById('nav-' + viewId);
+  if (navBtn) navBtn.classList.add('active');
+}
+
+function openInstancesModal() {
+  document.getElementById('instances-modal-overlay').classList.add('open');
+  document.getElementById('nav-instances').classList.add('active');
+  renderInstanceCards();
+}
+function closeInstancesModal() {
+  document.getElementById('instances-modal-overlay').classList.remove('open');
+  document.getElementById('nav-instances').classList.remove('active');
+}
+
+function openConsoleModal() {
+  document.getElementById('console-modal-overlay').classList.add('open');
+}
+function closeConsoleModal() {
+  document.getElementById('console-modal-overlay').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeInstancesModal();
+    closeConsoleModal();
+  }
+});
+
+// ===== INSTANCES POPUP CATEGORIES & CARDS =====
+function setInstanceCategory(cat) {
+  _activeCategory = cat;
+  ['game', 'client', 'bedrock'].forEach(c => {
+    document.getElementById('cat-btn-' + c)?.classList.toggle('active', c === cat);
+  });
+  renderInstanceCards();
+}
+
+function renderInstanceCards() {
+  const grid = document.getElementById('instances-grid');
+  const query = (document.getElementById('instances-search')?.value || '').trim().toLowerCase();
+  const list = (_catalog[_activeCategory] || []).filter(item =>
+    !query || item.name.toLowerCase().includes(query)
+  );
+
+  if (!list.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;font-family:var(--pixel);font-size:12px;color:var(--text-dim);">NO INSTANCES FOUND IN THIS CATEGORY</div>';
+    return;
+  }
+
+  const bgUrl = _activeCategory === 'client'
+    ? CARD_BG_CLIENT
+    : (_activeCategory === 'bedrock' ? CARD_BG_BEDROCK : CARD_BG_EAGLER);
+
+  const badgeLabel = _activeCategory === 'client'
+    ? 'CLIENT'
+    : (_activeCategory === 'bedrock' ? 'BEDROCK' : 'EAGLER');
+
+  const fallbackBg = _activeCategory === 'client'
+    ? 'https://placehold.co/600x360/1a1d2b/69a4ff?text=CLIENT'
+    : 'https://placehold.co/600x360/18281c/63f274?text=PAGLER';
+
+  grid.innerHTML = '';
+  list.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'instance-card cat-' + _activeCategory;
+    card.onclick = () => launchInstance(item.name, item.externalUrl || null);
+
+    card.innerHTML = `
+      <img class="instance-card-bg" src="${bgUrl}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackBg}';">
+      <div class="instance-card-shade"></div>
+      <div class="instance-card-top">
+        <span class="instance-badge">${badgeLabel}</span>
+      </div>
+      <div class="instance-card-bottom">
+        <div class="instance-name">${item.name}</div>
+        <div class="instance-launch-bar">
+          <span>Click to play</span>
+          <span class="instance-play-tag">PLAY &#9654;</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ===== FETCH REPOSITORY VERSIONS =====
+function sortVersions(arr) {
+  return arr.slice().sort((a, b) => {
+    const ia = GX_VERSION_ORDER.indexOf(a.name.trim().toLowerCase());
+    const ib = GX_VERSION_ORDER.indexOf(b.name.trim().toLowerCase());
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.name.localeCompare(b.name);
+  });
+}
+
+async function populateGames() {
+  const countText = document.getElementById('home-count-text');
+  if (countText) countText.textContent = 'FETCHING VERSIONS...';
+  addLog('Fetching versions from github.com/' + GH_OWNER + '/' + GH_REPO + '/' + GAMES_PATH + '...', 'info');
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GAMES_PATH}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const items = await res.json();
+    const folders = items.filter(it => it.type === 'dir');
+
+    const games = [], clients = [], bedrocks = [];
+    folders.forEach(f => {
+      const lower = f.name.toLowerCase();
+      const isBedrock = BEDROCK_KEYWORDS.some(kw => lower.includes(kw));
+      const isClient  = CLIENT_IDS.includes(lower) || lower.includes('client');
+      if (isBedrock) bedrocks.push(f);
+      else if (isClient) clients.push(f);
+      else games.push(f);
+    });
+
+    // Merge built-in external instances (Oneclient, Dawn, Android Version)
+    EXTERNAL_INSTANCES.client.forEach(ext => {
+      if (!clients.some(c => c.name.toLowerCase() === ext.name.toLowerCase())) clients.push(ext);
+    });
+    EXTERNAL_INSTANCES.bedrock.forEach(ext => {
+      if (!bedrocks.some(b => b.name.toLowerCase() === ext.name.toLowerCase())) bedrocks.push(ext);
+    });
+
+    _catalog.game    = sortVersions(games);
+    _catalog.client  = clients.sort((a, b) => a.name.localeCompare(b.name));
+    _catalog.bedrock = bedrocks.sort((a, b) => a.name.localeCompare(b.name));
+
+    const totalCount = _catalog.game.length + _catalog.client.length + _catalog.bedrock.length;
+    document.getElementById('count-game').textContent    = _catalog.game.length;
+    document.getElementById('count-client').textContent  = _catalog.client.length;
+    document.getElementById('count-bedrock').textContent = _catalog.bedrock.length;
+
+    if (countText) {
+      countText.textContent = `${totalCount} INSTANCES READY`;
+    }
+    addLog(`Loaded ${totalCount} instances (Eagler: ${_catalog.game.length}, Clients: ${_catalog.client.length}, Bedrock: ${_catalog.bedrock.length}).`, 'success');
+    renderInstanceCards();
+  } catch (e) {
+    // Still show built-in external instances even if GitHub API fails
+    _catalog.client  = EXTERNAL_INSTANCES.client.slice();
+    _catalog.bedrock = EXTERNAL_INSTANCES.bedrock.slice();
+    document.getElementById('count-game').textContent    = _catalog.game.length;
+    document.getElementById('count-client').textContent  = _catalog.client.length;
+    document.getElementById('count-bedrock').textContent = _catalog.bedrock.length;
+    renderInstanceCards();
+
+    if (countText) countText.textContent = 'OFFLINE / RETRY IN INSTANCES';
+    addLog('Failed to load repository instances: ' + e.message, 'error');
+    showToast('Failed to load repo instances: ' + e.message, true);
+  }
+}
+
+// ===== GAME RESOLUTION & LAUNCH ENGINE =====
+async function launchInstance(targetFolder, externalUrl) {
+  if (!targetFolder) return;
+  const method = getStore('launchMethod') || 'regular';
+  addLog(`Launching "${targetFolder}" via ${GX_MODE_LABELS[method] || method}...`, 'info');
+  closeInstancesModal();
+
+  let preOpened = null;
+  if (method === 'about-blank' || method === 'blob') {
+    preOpened = window.open('', '_blank');
+    if (!preOpened) {
+      showToast('Popup blocked — allow popups for this site.', true);
+      addLog('Launch blocked by browser popup blocker.', 'error');
+      return;
+    }
+  }
+
+  // Handle direct external URLs (Android Version, Oneclient, Dawn)
+  if (externalUrl) {
+    if (method === 'regular') {
+      window.open(externalUrl, '_blank');
+      addLog('Launched "' + targetFolder + '" in a new tab.', 'success');
+      return;
+    }
+    if (method === 'popup') {
+      const w = window.open(externalUrl, '_blank', 'width=1280,height=720,toolbar=0,menubar=0,location=0,status=0');
+      if (!w) {
+        showToast('Popup blocked — allow popups.', true);
+        addLog('Popup window blocked.', 'error');
+      } else {
+        addLog('Launched "' + targetFolder + '" in popup window.', 'success');
+      }
+      return;
+    }
+    const iframeHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${targetFolder}</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;}iframe{border:none;width:100%;height:100%;display:block;}</style></head><body><iframe src="${externalUrl}" allow="fullscreen; pointer-lock; autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe></body></html>`;
+    if (method === 'about-blank') {
+      preOpened.document.open();
+      preOpened.document.write(iframeHtml);
+      preOpened.document.close();
+      addLog('Launched "' + targetFolder + '" via About:Blank.', 'success');
+      return;
+    }
+    if (method === 'blob') {
+      const blob = new Blob([iframeHtml], { type: 'text/html' });
+      preOpened.location = URL.createObjectURL(blob);
+      addLog('Launched "' + targetFolder + '" via Blob URL.', 'success');
+      return;
+    }
+    if (method === 'data-uri') {
+      const b64 = btoa(unescape(encodeURIComponent(iframeHtml)));
+      copyText('data:text/html;base64,' + b64, 'Data URI copied! Paste into a new tab.');
+      addLog('Generated and copied Data URI for ' + targetFolder + '.', 'success');
+      return;
+    }
+  }
+
+  let entry, isDir;
+  try {
+    showLoading('RESOLVING ' + targetFolder.toUpperCase() + '...');
+    ({ entry, isDir } = await _resolveGameFiles(targetFolder));
+    addLog(`Resolved entry: ${entry} (${isDir ? 'DIR MODE' : 'HTML-ONLY'})`, 'success');
+  } catch (e) {
+    hideLoading();
+    preOpened?.close();
+    showToast('Launch failed: ' + e.message, true);
+    addLog('Resolve error: ' + e.message, 'error');
+    return;
+  }
+
+  const liveUrl = LIVE_ROOT + GAMES_PATH + '/' + encodeURIComponent(targetFolder) + '/' + entry;
+
+  if (method === 'regular') {
+    hideLoading();
+    window.open(liveUrl, '_blank');
+    addLog('Launched live GitHub Pages URL.', 'success');
+    return;
+  }
+
+  if (method === 'popup') {
+    hideLoading();
+    const w = window.open(liveUrl, '_blank', 'width=1280,height=720,toolbar=0,menubar=0,location=0,status=0');
+    if (!w) {
+      showToast('Popup blocked — allow popups.', true);
+      addLog('Popup window blocked.', 'error');
+    } else {
+      addLog('Launched in 1280x720 popup window.', 'success');
+    }
+    return;
+  }
+
+  if (method === 'data-uri') {
+    hideLoading();
+    _launchDataUri(targetFolder, entry, isDir);
+    return;
+  }
+
+  try {
+    showLoading(isDir ? 'FETCHING (DIR MODE)...' : 'FETCHING GAME...');
+    const html = isDir
+      ? await _fetchDirHtml(targetFolder, entry)
+      : await _fetchHtmlOnly(targetFolder, entry);
+    hideLoading();
+
+    if (method === 'about-blank') {
+      preOpened.document.open();
+      preOpened.document.write(html);
+      preOpened.document.close();
+      addLog('Launched successfully via About:Blank.', 'success');
+    } else if (method === 'blob') {
+      const blob = new Blob([html], { type: 'text/html' });
+      preOpened.location = URL.createObjectURL(blob);
+      addLog('Launched successfully via Blob URL.', 'success');
+    }
+  } catch (e) {
+    hideLoading();
+    preOpened?.close();
+    showToast('Fetch failed: ' + e.message, true);
+    addLog('Launch error: ' + e.message, 'error');
+  }
+}
+
+function _launchDataUri(folderName, entry, isDir) {
+  try {
+    const folder = encodeURIComponent(folderName);
+    const cdnBase = `https://raw.githack.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/${GAMES_PATH}/${folder}/`;
+    const gameUrl = cdnBase + entry;
+    const baseTagJs = isDir ? `var baseTag='<base href="${cdnBase}">';` : `var baseTag='';`;
+
+    const loaderHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><base href="${cdnBase}"><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:monospace;color:#fff}#s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0a0a0a}#bar-wrap{width:320px;height:6px;background:#222;overflow:hidden}#bar{height:100%;width:0%;background:#39c94a;transition:width 0.1s}#msg{font-size:13px;color:#aaa;letter-spacing:0.1em}</style></head><body><div id="s"><div id="msg">FETCHING GAME...</div><div id="bar-wrap"><div id="bar"></div></div></div><script>(async()=>{const url='${gameUrl}';const bar=document.getElementById('bar');const msg=document.getElementById('msg');try{const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);const len=+res.headers.get('content-length')||0;const reader=res.body.getReader();const chunks=[];let got=0;while(true){const{done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;if(len)bar.style.width=(5+Math.round(got/len*90))+'%';}bar.style.width='100%';msg.textContent='LAUNCHING...';const merged=new Uint8Array(got);let pos=0;for(const c of chunks){merged.set(c,pos);pos+=c.length;}const html=new TextDecoder().decode(merged);${baseTagJs}let patched;if(/<head[\\s>]/i.test(html)){patched=html.replace(/(<head[^>]*>)/i,'$1\\n'+baseTag);}else if(/<html[\\s>]/i.test(html)){patched=html.replace(/(<html[^>]*>)/i,'$1\\n<head>'+baseTag+'</head>');}else{patched=baseTag+html;}document.open();document.write(patched);document.close();}catch(e){msg.textContent='ERROR: '+e.message;bar.style.background='#aa0000';}})();</` + `script></body></html>`;
+
+    const b64 = btoa(unescape(encodeURIComponent(loaderHtml)));
+    copyText('data:text/html;base64,' + b64, 'Data URI copied! Paste into a new tab.');
+    addLog('Generated and copied Data URI for ' + folderName + '.', 'success');
+  } catch (e) {
+    showToast('Failed to build Data URI: ' + e.message, true);
+    addLog('Data URI error: ' + e.message, 'error');
+  }
+}
+
+// ===== SERVERS RENDERING (FEATURED + FULL) =====
+function getInitials(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+}
+
+function createServerCardHTML(s) {
+  const initials = getInitials(s.name);
+  return `
+    <div class="feat-server-card" onclick="copyText('${s.ip}', 'Copied IP: ${s.ip}')" title="Click to copy ${s.ip}">
+      <div class="server-placeholder-icon" style="background:${s.color};">${initials}</div>
+      <div class="feat-server-info">
+        <div class="feat-server-name">${s.name}</div>
+        <div class="feat-server-addr">${s.ip}</div>
+        <div class="feat-server-modes">${s.modes.join(' • ')}</div>
+      </div>
+      <div class="feat-server-ping">
+        <div class="ping-count"><span class="ping-dot"></span>${s.players}</div>
+        <span class="copy-tag">COPY IP</span>
+      </div>
+    </div>
+  `;
+}
+
+function loadServers() {
+  const featured = document.getElementById('featured-servers-grid');
+  const full     = document.getElementById('servers-full-grid');
+  if (featured) featured.innerHTML = serverList.slice(0, 6).map(createServerCardHTML).join('');
+  if (full)     full.innerHTML     = serverList.map(createServerCardHTML).join('');
+}
+
+// ===== SKINS MANAGER =====
+function loadSkins() {
+  const grid = document.getElementById('skins-grid');
+  if (!grid) return;
+  let skins = [];
+  try { skins = JSON.parse(getStore('savedSkins') || '[]'); } catch (e) {}
+  if (!skins.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-dim);font-family:var(--mono);font-size:18px;padding:12px 0;">No saved skins yet. Enter a Minecraft username above to add one!</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  skins.forEach(user => {
+    const card = document.createElement('div');
+    card.className = 'skin-card';
+    card.innerHTML = `
+      <img src="https://mc-api.io/render/FULL/${encodeURIComponent(user)}/JAVA?size=256" alt="${user}" onerror="this.onerror=null;this.src='https://placehold.co/128x128/141722/ffffff?text=${encodeURIComponent(user)}';">
+      <div class="skin-name">${user}</div>
+      <div style="display:flex;gap:6px;">
+        <a href="https://mineskin.eu/skin/${encodeURIComponent(user)}" class="block-btn" target="_blank" download>DOWNLOAD</a>
+        <button class="block-btn danger" onclick="removeSkin('${user.replace(/'/g, "\\'")}')">X</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function addSkin() {
+  const input = document.getElementById('skin-input');
+  const user = (input.value || '').trim();
+  if (!user) { showToast('Enter a Minecraft username.', true); return; }
+  let skins = [];
+  try { skins = JSON.parse(getStore('savedSkins') || '[]'); } catch (e) {}
+  if (!skins.includes(user)) {
+    skins.push(user);
+    setStore('savedSkins', JSON.stringify(skins));
+    loadSkins();
+    showToast('Added skin: ' + user);
+    addLog('Added skin to library: ' + user, 'info');
+  } else {
+    showToast('Skin already saved.', true);
+  }
+  input.value = '';
+}
+
+function removeSkin(user) {
+  let skins = [];
+  try { skins = JSON.parse(getStore('savedSkins') || '[]'); } catch (e) {}
+  skins = skins.filter(s => s !== user);
+  setStore('savedSkins', JSON.stringify(skins));
+  loadSkins();
+  showToast('Removed skin: ' + user);
+}
+
+// ===== SETTINGS: USERNAME, SCALE, THEMES, LAUNCH MODE =====
+function saveUsername() {
+  const val = (document.getElementById('username-input').value || '').trim() || 'Steve';
+  setStore('username', val);
+  document.getElementById('profile-name').textContent = val;
+  showToast('Username saved: ' + val);
+  addLog('Username updated to ' + val, 'info');
+}
+
+function applyUiScale(scale) {
+  document.documentElement.style.setProperty('--ui-scale', scale);
+  document.querySelectorAll('[data-scale]').forEach(btn => {
+    btn.classList.toggle('selected', parseFloat(btn.dataset.scale) === scale);
+  });
+}
+function saveUiScale(scale) {
+  applyUiScale(scale);
+  setStore('uiScale', scale);
+  showToast('UI scale: ' + Math.round(scale * 100) + '%');
+}
+
+function applyTheme(name) {
+  document.documentElement.setAttribute('data-theme', name);
+  setStore('launcherTheme', name);
+  document.querySelectorAll('.theme-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.themeName === name);
+  });
+  addLog('Theme set to ' + name, 'info');
+}
+
+function selectLaunchMode(mode, el) {
+  setStore('launchMethod', mode);
+  setStore('paglerModeChosen', '1');
+  document.querySelectorAll('#view-settings .mode-card').forEach(c => c.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  else {
+    document.querySelectorAll('#view-settings .mode-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.mode === mode);
+    });
+  }
+  updateModeBadges();
+  showToast('Launch mode: ' + (GX_MODE_LABELS[mode] || mode));
+  addLog('Launch mode set to ' + (GX_MODE_LABELS[mode] || mode), 'info');
+}
+
+function updateModeBadges() {
+  const method = getStore('launchMethod') || 'regular';
+  const label = GX_MODE_LABELS[method] || method.toUpperCase();
+  document.querySelectorAll('.mode-badge-text').forEach(el => {
+    el.textContent = label;
+  });
+}
+
+// ===== FIRST-LAUNCH MODE PICKER =====
+let _pendingWelcomeMode = 'regular';
+function selectWelcomeMode(mode, el) {
+  _pendingWelcomeMode = mode;
+  document.querySelectorAll('#welcome-mode-list .mode-card').forEach(c => c.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+}
+function confirmFirstLaunchMode() {
+  document.getElementById('first-launch-modal-overlay')?.classList.remove('open');
+  selectLaunchMode(_pendingWelcomeMode);
+}
+
+function updateModeBadges() {
+  const method = getStore('launchMethod') || 'blob';
+  const label = GX_MODE_LABELS[method] || method.toUpperCase();
+  document.querySelectorAll('.mode-badge-text').forEach(el => {
+    el.textContent = label;
+  });
+}
+
+/* ============================================================
+   PROCEDURAL VOXEL LANDSCAPE BACKGROUND (ORIGINAL TWILIGHT VALLEY)
+   Inspired by Dawn's voxel horizon, re-imagined with twilight
+   violet/amber clouds, blocky pine & oak hills, glowing lanterns,
+   and drifting fireflies.
+   ============================================================ */
+(function initVoxelScenery() {
+  const canvas = document.getElementById('voxel-bg');
+  const ctx = canvas.getContext('2d');
+  const PIXEL = 6; // Crisp blocky voxel grid size
+  let cols = 0, rows = 0;
+
+  const clouds = [
+    { x: 10, y: 12, w: 22, h: 4, speed: 0.012 },
+    { x: 55, y: 8,  w: 30, h: 5, speed: 0.008 },
+    { x: 110, y: 16, w: 24, h: 4, speed: 0.015 },
+    { x: 165, y: 10, w: 28, h: 5, speed: 0.010 },
+    { x: 215, y: 18, w: 18, h: 3, speed: 0.014 }
+  ];
+
+  const fireflies = Array.from({ length: 16 }, (_, i) => ({
+    x: (i * 19) % 240,
+    y: 40 + (i * 11) % 60,
+    phase: i * 0.9,
+    speed: 0.02 + (i % 4) * 0.008
+  }));
+
+  function resize() {
+    canvas.width  = Math.ceil(window.innerWidth / PIXEL);
+    canvas.height = Math.ceil(window.innerHeight / PIXEL);
+    cols = canvas.width;
+    rows = canvas.height;
+  }
+
+  function rect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(w), Math.ceil(h));
+  }
+
+  function drawVoxelTree(tx, baseY, height, style) {
+    // Trunk
+    rect(tx, baseY - height, 2, height, '#4d321c');
+    rect(tx + 1, baseY - height, 1, height, '#3b2514');
+    if (style === 'pine') {
+      rect(tx - 3, baseY - height - 2, 8, 3, '#1f4d2e');
+      rect(tx - 2, baseY - height - 5, 6, 3, '#27633b');
+      rect(tx - 1, baseY - height - 7, 4, 2, '#347d4c');
+      rect(tx,     baseY - height - 9, 2, 2, '#43965e');
+    } else {
+      // Oak blocky crown
+      rect(tx - 4, baseY - height - 4, 10, 5, '#2d6e32');
+      rect(tx - 3, baseY - height - 7, 8, 4, '#3d8f3c');
+      rect(tx - 2, baseY - height - 8, 6, 2, '#59b545');
+      // Hanging lantern on some oaks
+      rect(tx + 4, baseY - height + 1, 1, 2, '#ffb74d');
+      rect(tx + 4, baseY - height + 2, 1, 1, '#fff3b0');
+    }
+  }
+
+  function render(t) {
+    // 1. Twilight-to-Golden-Hour Sky Bands (original palette)
+    const skyBands = [
+      '#1e2749', '#2b3868', '#444b85', '#6e5a94',
+      '#a86f93', '#d98c7c', '#f5b97a', '#fce39d'
+    ];
+    const horizon = Math.floor(rows * 0.64);
+    const bandH = Math.max(1, Math.ceil(horizon / skyBands.length));
+    skyBands.forEach((col, i) => {
+      rect(0, i * bandH, cols, bandH + 1, col);
+    });
+
+    // 2. Blocky Rising/Setting Sun + Glow
+    const sunX = Math.floor(cols * 0.24);
+    const sunY = Math.floor(horizon - 14);
+    rect(sunX - 7, sunY - 7, 18, 18, 'rgba(255, 240, 175, 0.22)');
+    rect(sunX - 4, sunY - 4, 12, 12, 'rgba(255, 245, 200, 0.45)');
+    rect(sunX - 2, sunY - 2, 8, 8, '#fff8d6');
+
+    // 3. Drifting Pixel Clouds
+    clouds.forEach(c => {
+      c.x += c.speed;
+      if (c.x > cols + 10) c.x = -c.w - 6;
+      rect(c.x, c.y + 1, c.w, c.h, 'rgba(255, 210, 190, 0.35)');
+      rect(c.x + 2, c.y, c.w - 4, c.h - 1, 'rgba(255, 245, 235, 0.65)');
+    });
+
+    // 4. Distant Voxel Mountain Silhouette
+    for (let x = 0; x < cols; x += 3) {
+      const mH = Math.floor(
+        10 + Math.sin(x * 0.045) * 8 + Math.cos(x * 0.11) * 5
+      );
+      rect(x, horizon - mH, 3, mH + 4, '#5a4e7a');
+      rect(x, horizon - mH, 3, 2, '#736499');
+    }
+
+    // 5. Shimmering Voxel Lake Band
+    rect(0, horizon, cols, Math.max(8, rows - horizon), '#3b4f7d');
+    for (let y = 0; y < 8; y += 2) {
+      const w = 14 - y;
+      rect(sunX - Math.floor(w / 2) + Math.sin(t * 0.002 + y) * 1.5, horizon + y + 1, w, 1, 'rgba(255, 235, 160, 0.55)');
+    }
+
+    // 6. Midground Voxel Hills & Pine Trees
+    for (let x = 0; x < cols; x += 2) {
+      const hillY = horizon + 3 + Math.floor(Math.sin(x * 0.06 + 1.2) * 3);
+      rect(x, hillY, 2, rows - hillY, '#2e4738');
+      rect(x, hillY, 2, 2, '#436e48');
+    }
+
+    // 7. Foreground Blocky Cliffs (Left & Right framing like a classic launcher)
+    const groundY = Math.floor(rows * 0.72);
+    for (let x = 0; x < cols; x += 2) {
+      const edgeLift = (x < cols * 0.2 || x > cols * 0.8) ? -7 : 0;
+      const step = Math.floor(Math.sin(x * 0.09) * 2) + edgeLift;
+      const top = groundY + step;
+      // Grass cap
+      rect(x, top, 2, 2, '#62b846');
+      rect(x, top + 2, 2, 1, '#448c32');
+      // Dirt & stone blocks
+      rect(x, top + 3, 2, 5, '#5e3f28');
+      rect(x, top + 8, 2, rows - (top + 8), '#2c2f3a');
+      // Subtle ore/cobble speckles
+      if ((x * 7) % 13 === 0) rect(x, top + 10, 2, 2, '#3d4252');
+      if ((x * 11) % 17 === 0) rect(x, top + 5, 1, 1, '#4a301d');
+    }
+
+    // 8. Foreground Voxel Trees & Flowers
+    drawVoxelTree(Math.floor(cols * 0.07), groundY - 5, 11, 'oak');
+    drawVoxelTree(Math.floor(cols * 0.16), groundY - 6, 9,  'pine');
+    drawVoxelTree(Math.floor(cols * 0.84), groundY - 6, 10, 'pine');
+    drawVoxelTree(Math.floor(cols * 0.92), groundY - 5, 12, 'oak');
+
+    // Red & Blue pixel flowers
+    const flowerXs = [0.12, 0.26, 0.72, 0.88];
+    flowerXs.forEach((f, idx) => {
+      const fx = Math.floor(cols * f);
+      const fy = groundY + (idx % 2 === 0 ? -1 : 0);
+      rect(fx, fy - 1, 1, 2, '#3d8f3c');
+      rect(fx, fy - 2, 1, 1, idx % 2 === 0 ? '#ff5252' : '#40c4ff');
+    });
+
+    // 9. Floating Voxel Fireflies / Bees
+    fireflies.forEach(p => {
+      p.x += Math.cos(t * 0.001 + p.phase) * 0.05;
+      p.y += Math.sin(t * 0.002 + p.phase) * 0.04;
+      const fx = ((p.x % cols) + cols) % cols;
+      const fy = Math.min(groundY - 3, Math.max(10, p.y));
+      const glow = 0.5 + 0.5 * Math.sin(t * 0.005 + p.phase);
+      rect(fx, fy, 2, 1, `rgba(255, 232, 120, ${glow.toFixed(2)})`);
+      rect(fx + 1, fy, 1, 1, `rgba(60, 40, 10, ${(glow * 0.6).toFixed(2)})`);
+    });
+
+    requestAnimationFrame(render);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', () => {
+    resize();
+    requestAnimationFrame(render);
+  });
+})();
+
+// ===== INITIALIZATION =====
+document.addEventListener('DOMContentLoaded', () => {
+  addLog('Pagler Launcher initialized.', 'info');
+
+  const username = getStore('username') || 'Steve';
+  document.getElementById('profile-name').textContent = username;
+  document.getElementById('username-input').value = username === 'Steve' ? '' : username;
+
+  const savedTheme = getStore('launcherTheme') || 'brainrot-yellow';
+  applyTheme(savedTheme);
+
+  const savedMode = getStore('launchMethod') || 'regular';
+  document.querySelectorAll('#view-settings .mode-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.mode === savedMode);
+  });
+  updateModeBadges();
+
+  // Prompt for launch mode on first launch
+  if (!getStore('paglerModeChosen')) {
+    _pendingWelcomeMode = 'regular';
+    document.getElementById('first-launch-modal-overlay')?.classList.add('open');
+  }
+
+  const savedScale = parseFloat(getStore('uiScale'));
+  applyUiScale(!isNaN(savedScale) ? savedScale : 1);
+
+  loadServers();
+  loadSkins();
+  populateGames();
+
+  addLog('System ready.', 'success');
+});
+</script>
+</body>
+</html>
