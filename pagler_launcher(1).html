@@ -1299,7 +1299,7 @@ html, body {
 
     <div class="nav-right">
       <button class="nav-btn" onclick="openConsoleModal()" title="View Play Log Console">CONSOLE</button>
-      <a href="https://github.com/Arro-p/GX-Launcher/" target="_blank" class="nav-btn" title="Source Code">SOURCE</a>
+      <a href="https://github.com/Team-Pagler/GX-Launcher/" target="_blank" class="nav-btn" title="Source Code">SOURCE</a>
       <div class="player-chip" onclick="showView('settings')" title="Change Username in Settings">
         <div class="online-square"></div>
         <span id="profile-name">Steve</span>
@@ -1656,11 +1656,11 @@ html, body {
    PAGLER LAUNCHER — CORE LOGIC
    ============================================================ */
 
-const GH_OWNER   = 'arro-p';
+const GH_OWNER   = 'Team-Pagler';
 const GH_REPO    = 'GX-Launcher';
 const GH_BRANCH  = 'main';
 const GAMES_PATH = 'game';
-const LIVE_ROOT  = 'https://arro-p.github.io/GX-Launcher/';
+const LIVE_ROOT  = 'https://team-pagler.github.io/GX-Launcher/';
 const IMAGE_EXTS = ['png','jpg','jpeg','gif','webp','svg','ico','bmp','avif'];
 
 // Instance card background art per category
@@ -1965,6 +1965,45 @@ async function populateGames() {
 }
 
 // ===== GAME RESOLUTION & LAUNCH ENGINE =====
+const _lsPolyfill = '<scr' + 'ipt>(function(){var s={};Object.defineProperty(window,"localStorage",{value:{getItem:function(k){return s.hasOwnProperty(k)?s[k]:null;},setItem:function(k,v){s[k]=String(v);},removeItem:function(k){delete s[k];},clear:function(){s={};},key:function(i){return Object.keys(s)[i]||null;},get length(){return Object.keys(s).length;}},writable:false,configurable:false});}());</' + 'script>';
+
+async function _resolveGameFiles(folderName) {
+  const path = `${GAMES_PATH}/${encodeURIComponent(folderName)}`;
+  const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`);
+  if (!res.ok) throw new Error('Could not list game files (HTTP ' + res.status + ')');
+  const items = await res.json();
+  const nonImages = items.filter(it =>
+    it.type === 'file' && !IMAGE_EXTS.includes((it.name.split('.').pop() || '').toLowerCase())
+  );
+  const htmlFiles = nonImages.filter(it => it.name.toLowerCase().endsWith('.html'));
+  if (!htmlFiles.length) throw new Error('No HTML file found in this game folder.');
+  const entry = (htmlFiles.find(f => f.name.toLowerCase() === 'index.html') || htmlFiles[0]).name;
+  const isDir = nonImages.length > 1;
+  return { entry, isDir };
+}
+
+async function _fetchDirHtml(folderName, entry) {
+  const repoRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`);
+  const repo = await repoRes.json();
+  const branch = repo.default_branch || GH_BRANCH;
+  const commitRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/commits/${branch}`);
+  const commit = await commitRes.json();
+  const hash = commit.sha;
+  const BASE = `https://raw.githack.com/${GH_OWNER}/${GH_REPO}/${hash}/${GAMES_PATH}/${encodeURIComponent(folderName)}/`;
+  const res = await fetch(BASE + entry);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  let text = await res.text();
+  text = text.replace(/<head([^>]*)>/i, '<head$1>' + _lsPolyfill + '<base href="' + BASE + '">');
+  return text;
+}
+
+async function _fetchHtmlOnly(folderName, entry) {
+  const url = `https://raw.githack.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/${GAMES_PATH}/${encodeURIComponent(folderName)}/${entry}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.text();
+}
+
 async function launchInstance(targetFolder, externalUrl) {
   if (!targetFolder) return;
   const method = getStore('launchMethod') || 'regular';
@@ -2027,6 +2066,17 @@ async function launchInstance(targetFolder, externalUrl) {
     addLog(`Resolved entry: ${entry} (${isDir ? 'DIR MODE' : 'HTML-ONLY'})`, 'success');
   } catch (e) {
     hideLoading();
+    // Fallback to direct folder URL on GitHub Pages if API fails in New Tab / Popup mode
+    if (method === 'regular' || method === 'popup') {
+      const fallbackUrl = LIVE_ROOT + GAMES_PATH + '/' + encodeURIComponent(targetFolder) + '/';
+      if (method === 'regular') {
+        window.open(fallbackUrl, '_blank');
+      } else {
+        window.open(fallbackUrl, '_blank', 'width=1280,height=720,toolbar=0,menubar=0,location=0,status=0');
+      }
+      addLog('API resolve skipped (' + e.message + '); opened direct URL fallback.', 'info');
+      return;
+    }
     preOpened?.close();
     showToast('Launch failed: ' + e.message, true);
     addLog('Resolve error: ' + e.message, 'error');
@@ -2251,14 +2301,6 @@ function selectWelcomeMode(mode, el) {
 function confirmFirstLaunchMode() {
   document.getElementById('first-launch-modal-overlay')?.classList.remove('open');
   selectLaunchMode(_pendingWelcomeMode);
-}
-
-function updateModeBadges() {
-  const method = getStore('launchMethod') || 'blob';
-  const label = GX_MODE_LABELS[method] || method.toUpperCase();
-  document.querySelectorAll('.mode-badge-text').forEach(el => {
-    el.textContent = label;
-  });
 }
 
 /* ============================================================
